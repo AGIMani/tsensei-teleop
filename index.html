@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaf9">
+  <meta name="description" content="Tsensei Teleop 双臂灵巧手遥操作软件。体验 Quest 手势与 A3.2 灵巧手的动作映射，了解设备配对、遥操和多模态采集。">
+  <meta property="og:title" content="Tsensei Teleop · 双臂灵巧手遥操作软件">
+  <meta property="og:description" content="从 Quest 3 的手腕与手指动作，到双臂双手遥操和多模态采集。">
+  <meta property="og:image" content="https://agimani.github.io/tsensei-teleop/assets/overview.jpg">
+  <title>Tsensei Teleop · 双臂灵巧手遥操作软件</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <script src="./assets/orbit.js" defer></script>
+  <script src="./assets/a32-hand.js" defer></script>
+  <script src="./assets/hand-renderer.js" defer></script>
+  <script src="./site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#overview">跳到系统概览</a>
+<header class="topbar">
+  <div class="frame masthead">
+    <a class="brand" href="#overview" aria-label="达显身手 Tsensei Teleop 首页"><img src="./assets/brand.png" width="121" height="23" alt="达显身手 TSENSEI"><span>Teleop</span></a>
+    <nav aria-label="页面导航"><a href="#overview">系统概览</a><a href="#workflow">操作流程</a><a href="#architecture">系统组成</a></nav>
+    <a class="repo" href="https://github.com/AGIMani/tsensei-teleop"><span class="code-mark" aria-hidden="true">&lt;/&gt;</span>GitHub 仓库</a>
+  </div>
+</header>
+<main>
+  <section class="hero frame" id="overview" aria-labelledby="page-heading">
+    <div class="hero-copy">
+      <p class="product-name">Tsensei Teleop</p>
+      <h1 id="page-heading">双臂灵巧手<br><em>遥操作软件</em></h1>
+      <p class="lead">佩戴 Quest 3，用手腕和手指动作操控双机械臂与灵巧手，在同一工作站观察动作、采集示范。</p>
+      <div class="hero-actions"><button class="primary" id="play" type="button" aria-pressed="false"><span class="play-symbol" aria-hidden="true"></span><span id="play-text">播放动作演示</span></button><a class="text-link" href="#workflow">了解操作流程</a></div>
+    </div>
+    <figure class="studio" id="demo" aria-label="A3.2 右手手势映射演示">
+      <div class="studio-top"><span><i class="signal" aria-hidden="true"></i>工作站模拟演示</span><span class="studio-unit">A3.2 <b>/</b> RIGHT HAND</span></div>
+      <div class="viewport">
+        <div class="model-bed" id="orbit" tabindex="0" role="group" aria-label="A3.2 右手三维模型。拖动翻转，沿外圈拖动或双指扭转可滚转，停拖一秒回正。方向键翻转，Q 和 E 滚转，Home 复位。">
+          <div class="orbit-ring" aria-hidden="true"></div>
+          <img id="poster" class="model-image" src="./assets/cad-poster.webp" alt="A3.2 右手，酒红色手背和银色指节" width="450" height="522">
+        </div>
+        <div class="input-scope">
+          <span>输入手势</span><canvas id="skeleton" width="200" height="190" aria-hidden="true"></canvas>
+          <span class="scope-tag" id="gesture-label">张开</span>
+        </div>
+        <button class="reset" id="reset" type="button" title="恢复默认视角" aria-label="恢复默认视角"><span aria-hidden="true">↺</span></button>
+      </div>
+      <figcaption class="studio-controls">
+        <span class="gesture-label">示例手势</span>
+        <div class="gestures" aria-label="示例手势" role="group">
+          <button type="button" data-gesture="open" aria-pressed="true">张开</button>
+          <button type="button" data-gesture="point" aria-pressed="false">指向</button>
+          <button type="button" data-gesture="close" aria-pressed="false">握合</button>
+        </div>
+        <span class="orbit-note" id="orbit-note">拖动模型翻转</span>
+      </figcaption>
+    </figure>
+  </section>
+  <div class="frame"><dl class="signal-path">
+    <div><dt>动作输入</dt><dd>Quest 3 <small>头手追踪</small></dd></div>
+    <div><dt>遥操执行</dt><dd>双臂 <i>×</i> 双手</dd></div>
+    <div><dt>同步采集</dt><dd>图像 <i>·</i> 关节 <i>·</i> 触觉</dd></div>
+  </dl></div>
+  <section class="workflow" id="workflow" aria-labelledby="flow-title">
+    <div class="frame flow-layout">
+      <div class="flow-info"><p class="section-kicker">WORKFLOW</p><h2 id="flow-title">从接线到采集</h2><p>工位主机运行服务，操作者通过局域网浏览器完成配对、遥操和记录。</p>
+        <div class="flow-tabs" role="tablist" aria-label="操作阶段">
+          <button type="button" id="tab-pair" role="tab" aria-selected="true" aria-controls="panel-pair" data-flow="pair">设备配对</button>
+          <button type="button" id="tab-run" role="tab" aria-selected="false" aria-controls="panel-run" tabindex="-1" data-flow="run">遥操会话</button>
+          <button type="button" id="tab-record" role="tab" aria-selected="false" aria-controls="panel-record" tabindex="-1" data-flow="record">采集回看</button>
+        </div>
+      </div>
+      <div class="flow-screen">
+        <article id="panel-pair" role="tabpanel" aria-labelledby="tab-pair" tabindex="0">
+          <div class="panel-head"><h3>设备与角色</h3><span>示例配置</span></div>
+          <dl class="panel-rows"><div><dt>输入设备</dt><dd>Quest 3</dd></div><div><dt>执行设备</dt><dd>天机双臂 / A3.2 左右手</dd></div><div><dt>可选相机</dt><dd>头部 / 左腕 / 右腕</dd></div></dl>
+          <p>从发现列表选设备，核对左右侧别与相机位置，保存工位绑定。</p>
+        </article>
+        <article id="panel-run" role="tabpanel" aria-labelledby="tab-run" tabindex="0" hidden>
+          <div class="panel-head"><h3>建立跟随</h3><span>操作顺序</span></div>
+          <dl class="panel-rows"><div><dt>预检</dt><dd>核对工位配置与控制权</dd></div><div><dt>对齐</dt><dd>按提示校准左右手腕</dd></div><div><dt>跟随</dt><dd>手腕控制机械臂，手指驱动灵巧手</dd></div></dl>
+          <p>控制台显示会话状态。完成操作后安全退出，释放设备供下一位使用。</p>
+        </article>
+        <article id="panel-record" role="tabpanel" aria-labelledby="tab-record" tabindex="0" hidden>
+          <div class="panel-head"><h3>示范记录</h3><span>可选录制</span></div>
+          <dl class="panel-rows"><div><dt>任务</dt><dd>在会话前选择是否录制</dd></div><div><dt>内容</dt><dd>多视角图像、臂手状态与触觉</dd></div><div><dt>查看</dt><dd>从记录页找到本次采集</dd></div></dl>
+          <p>每次示范独立保存，便于复查动作和整理后续训练数据。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="frame architecture" id="architecture" aria-labelledby="parts-title">
+    <p class="section-kicker">SYSTEM</p><h2 id="parts-title">系统组成</h2>
+    <div class="architecture-grid">
+      <article><h3>外部依赖</h3><p>独立发布的 SDK、设备模型和运行环境。</p>
+        <ul><li><b>机械臂与灵巧手 SDK</b><span>设备通信、指令与反馈</span></li><li><b>手部 URDF 与求解器</b><span>几何模型、关节定义与动作映射</span></li><li><b>IsaacTeleop、CloudXR 与 RealSense</b><span>头手追踪、串流与相机输入</span></li></ul>
+        <a class="text-link" href="https://github.com/AGIMani/TsenseI_Hand_URDF">查看公开手模型</a>
+      </article>
+      <article><h3>内部操作软件</h3><p>由 Teleop 维护的工位工具和操作者界面。</p>
+        <ul><li><b>安装与设备配对</b><span>准备环境，识别并绑定设备角色</span></li><li><b>遥操与调试控制台</b><span>会话管理、手腕对齐、关节观察</span></li><li><b>数据采集与记录</b><span>保存示范，按任务查阅记录</span></li></ul>
+        <a class="text-link" href="#demo">体验模型交互</a>
+      </article>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="frame footer-inner">
+    <div class="footer-word"><img src="./assets/brand.png" alt="达显身手 TSENSEI" width="114" height="22"><span>Tsensei Teleop</span></div>
+    <div class="footer-links"><a href="https://github.com/AGIMani/tsensei-teleop">GitHub 仓库</a><a class="product-link" href="https://www.tsensei-robot.com/zh/product/"><img src="./assets/tsensei-t1.webp" alt="" width="24" height="38">Tsensei T1 产品官网</a></div>
+  </div>
+</footer>
+<noscript><p class="no-js">请启用 JavaScript 以旋转模型和切换示例手势。上方图片为默认展示姿态。</p></noscript>
+</body>
+</html>
